@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Segmentation Playbook — Flowium</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #003399; --paper: #f0f4fa; --card: #ffffff; --border: #d6e3f0;
+    --accent: #33BAE7; --accent2: #1596DD; --gold: #D1519A; --muted: #6b7b8d;
+    --success: #28a745; --danger: #dc3545; --info: #1596DD;
+    --L1: #33BAE7; --L2: #D1519A; --L3: #28a745; --L4: #1596DD; --L5: #7c3aed;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Open Sans', sans-serif; background: var(--paper); color: var(--ink); line-height: 1.6; }
+
+  /* HEADER */
+  .hero { background: #002266; color: var(--paper); padding: 60px 40px; position: relative; overflow: hidden; }
+  .hero-inner { max-width: 900px; margin: 0 auto; position: relative; z-index: 1; }
+  .hero-tag { font-family: 'DM Mono', monospace; font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin-bottom: 16px; }
+  .hero h1 { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: clamp(48px, 8vw, 80px); line-height: 0.95; margin-bottom: 20px; }
+  .hero h1 span { color: var(--accent); }
+  .hero-sub { font-size: 16px; color: #aaa; max-width: 600px; line-height: 1.7; }
+  .hero-bg { position: absolute; right: -20px; bottom: -30px; font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 300px; color: rgba(255,255,255,0.03); line-height: 1; pointer-events: none; }
+
+  /* NAV TABS */
+  .tab-bar { background: #001a4d; padding: 0 40px; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid #003399; }
+  .tab-bar-inner { max-width: 900px; margin: 0 auto; display: flex; gap: 0; overflow-x: auto; }
+  .tab { padding: 14px 20px; font-family: 'DM Mono', monospace; font-size: 12px; color: #888; cursor: pointer; border-bottom: 2px solid transparent; white-space: nowrap; transition: all 0.2s; letter-spacing: 0.05em; }
+  .tab:hover { color: #ccc; }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* MAIN CONTENT */
+  .main { max-width: 900px; margin: 0 auto; padding: 40px 24px 100px; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* TYPOGRAPHY */
+  h2 { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 32px; margin-bottom: 8px; line-height: 1.2; }
+  h3 { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 22px; margin-bottom: 6px; margin-top: 32px; line-height: 1.3; }
+  h4 { font-family: 'Open Sans', sans-serif; font-size: 15px; font-weight: 700; margin-top: 24px; margin-bottom: 8px; }
+  .section-intro { font-size: 15px; color: var(--muted); margin-bottom: 32px; line-height: 1.7; max-width: 680px; }
+  p { margin-bottom: 14px; font-size: 15px; line-height: 1.75; }
+
+  /* CARDS */
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 28px 32px; margin-bottom: 20px; }
+  .card-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; cursor: pointer; }
+  .card-head h3 { margin: 0; flex: 1; }
+  .card-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 700; color: white; flex-shrink: 0; }
+  .card-arrow { font-size: 14px; color: var(--muted); transition: transform 0.2s; }
+  .card-body { display: none; padding-top: 8px; border-top: 1px solid var(--border); }
+  .card.open .card-body { display: block; }
+  .card.open .card-arrow { transform: rotate(180deg); }
+
+  /* LEVEL BADGES */
+  .level-badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 20px; font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.05em; }
+  .level-badge.l1 { background: #e8f6fd; color: var(--L1); }
+  .level-badge.l2 { background: #fce8f0; color: #a83d6f; }
+  .level-badge.l3 { background: #eef8f0; color: var(--L3); }
+  .level-badge.l4 { background: #eef2ff; color: var(--L4); }
+  .level-badge.l5 { background: #f3eeff; color: var(--L5); }
+
+  /* SEGMENT RECIPE */
+  .recipe { background: #f8f6f2; border: 1px solid var(--border); border-radius: 10px; padding: 20px 24px; margin: 16px 0; }
+  .recipe-label { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--accent); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 10px; }
+  .recipe-name { font-weight: 700; font-size: 16px; margin-bottom: 4px; }
+  .recipe-desc { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .condition { display: flex; align-items: flex-start; gap: 10px; padding: 8px 12px; background: #001a4d; color: #ddd; border-radius: 6px; font-family: 'DM Mono', monospace; font-size: 12px; margin-bottom: 6px; line-height: 1.5; }
+  .condition .op { color: var(--accent); font-weight: 600; min-width: 40px; }
+  .condition .field { color: var(--gold); }
+  .condition .val { color: #7dd3a8; }
+
+  /* USE-FOR TAGS */
+  .use-for { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .use-tag { padding: 4px 10px; background: #e0f0ff; color: #003399; border-radius: 4px; font-size: 11px; font-weight: 600; }
+
+  /* PYRAMID */
+  .pyramid { max-width: 600px; margin: 30px auto; }
+  .pyramid-level { padding: 16px 24px; text-align: center; color: white; font-weight: 600; font-size: 14px; cursor: pointer; transition: all 0.2s; position: relative; }
+  .pyramid-level:hover { filter: brightness(1.15); transform: scale(1.02); }
+  .pyramid-level .plabel { font-family: 'DM Mono', monospace; font-size: 10px; opacity: 0.8; display: block; margin-bottom: 2px; letter-spacing: 0.1em; }
+  .pyr-1 { background: var(--L1); border-radius: 10px 10px 0 0; margin: 0 0; }
+  .pyr-2 { background: var(--L2); margin: 0 40px; }
+  .pyr-3 { background: var(--L3); margin: 0 80px; }
+  .pyr-4 { background: var(--L4); margin: 0 120px; }
+  .pyr-5 { background: var(--L5); border-radius: 0 0 10px 10px; margin: 0 160px; }
+
+  /* DECISION TREE */
+  .dt-node { background: var(--card); border: 2px solid var(--border); border-radius: 12px; padding: 20px 24px; margin: 16px 0; position: relative; }
+  .dt-node.question { border-color: var(--accent2); }
+  .dt-node.answer { border-color: var(--success); background: #f0faf0; }
+  .dt-q { font-weight: 700; font-size: 16px; margin-bottom: 12px; color: var(--accent2); }
+  .dt-options { display: flex; flex-direction: column; gap: 8px; }
+  .dt-opt { padding: 12px 16px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; font-size: 14px; transition: all 0.2s; display: flex; align-items: center; gap: 10px; }
+  .dt-opt:hover { border-color: var(--accent); background: #fef8f5; }
+  .dt-opt .arrow { color: var(--accent); font-size: 18px; }
+
+  /* INTERACTIVE BUILDER */
+  .builder { background: #002266; border-radius: 12px; padding: 32px; color: #ddd; }
+  .builder h3 { color: var(--paper); margin-top: 0; }
+  .builder-row { display: flex; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+  .builder-field { flex: 1; min-width: 200px; }
+  .builder-field label { display: block; font-family: 'DM Mono', monospace; font-size: 11px; color: var(--gold); margin-bottom: 6px; letter-spacing: 0.08em; }
+  .builder-field select, .builder-field input { width: 100%; padding: 10px 14px; background: #001a4d; border: 1px solid #003366; border-radius: 8px; color: #fff; font-size: 14px; font-family: 'Open Sans', sans-serif; }
+  .builder-field select:focus, .builder-field input:focus { outline: none; border-color: var(--accent); }
+  .builder-btn { padding: 12px 28px; background: var(--accent); color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; margin-top: 8px; transition: all 0.2s; }
+  .builder-btn:hover { background: #d03d08; transform: translateY(-1px); }
+  .builder-output { margin-top: 24px; padding-top: 24px; border-top: 1px solid #003366; }
+  .builder-output h4 { color: var(--gold); margin-top: 0; }
+
+  /* PRIORITY TABLE */
+  .priority-table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px; }
+  .priority-table th { background: #002266; color: var(--paper); padding: 10px 14px; text-align: left; font-family: 'DM Mono', monospace; font-size: 12px; letter-spacing: 0.05em; }
+  .priority-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+  .priority-table tr:nth-child(even) { background: #f8f6f2; }
+  .priority-num { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: white; font-size: 12px; font-weight: 700; }
+
+  /* RESPONSIVE */
+  @media (max-width: 600px) {
+    .hero { padding: 40px 20px; }
+    .tab { padding: 12px 14px; font-size: 11px; }
+    .main { padding: 24px 16px 80px; }
+    .card { padding: 20px; }
+    .builder { padding: 20px; }
+    .builder-row { flex-direction: column; }
+    .pyr-2, .pyr-3, .pyr-4, .pyr-5 { margin-left: 0; margin-right: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner"><img src="https://flowium.com/wp-content/uploads/2023/04/flowium-logo-white-1.svg" alt="Flowium" style="height:36px;margin-bottom:20px">
+    <div class="hero-tag">Flowium Klaviyo Segmentation &middot; The Complete Systemmiddot; Klaviyo Segmentation System</div>
+    <h1>THE <span>SEGMENTATION</span><br>PLAYBOOK</h1>
+    <p class="hero-sub">Stop guessing which segments to build. This is the complete methodology &mdash; a clear pyramid from foundation to advanced, with exact Klaviyo conditions, decision trees for when to use each segment, and an interactive builder that generates segment recipes for any client.</p>
+  </div>
+  <div class="hero-bg">FLW</div>
+</div>
+
+<div class="tab-bar">
+  <div class="tab-bar-inner">
+    <div class="tab active" onclick="showSection(0)">The System</div>
+    <div class="tab" onclick="showSection(1)">L1: Engagement</div>
+    <div class="tab" onclick="showSection(2)">L2: Purchase</div>
+    <div class="tab" onclick="showSection(3)">L3: Lifecycle</div>
+    <div class="tab" onclick="showSection(4)">L4: Behavioral</div>
+    <div class="tab" onclick="showSection(5)">L5: Predictive</div>
+    <div class="tab" onclick="showSection(6)">Decision Tree</div>
+    <div class="tab" onclick="showSection(7)">Segment Builder</div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ═══════════════ SECTION 0: THE SYSTEM ═══════════════ -->
+<div class="section active" id="sec-0">
+  <h2>The Segmentation Pyramid</h2>
+  <p class="section-intro">Here's the core insight that cuts through all the overwhelm: segmentation has a natural hierarchy. You build from the bottom up. Each level depends on the one below it. Skip a level and everything above it breaks.</p>
+
+  <div class="pyramid">
+    <div class="pyramid-level pyr-1" onclick="showSection(5)">
+      <span class="plabel">LEVEL 5 &middot; OPTIONAL</span>
+      Predictive &amp; RFM
+    </div>
+    <div class="pyramid-level pyr-2" onclick="showSection(4)">
+      <span class="plabel">LEVEL 4 &middot; ADVANCED</span>
+      Behavioral Signals
+    </div>
+    <div class="pyramid-level pyr-3" onclick="showSection(3)">
+      <span class="plabel">LEVEL 3 &middot; GROWTH</span>
+      Customer Lifecycle
+    </div>
+    <div class="pyramid-level pyr-4" onclick="showSection(2)">
+      <span class="plabel">LEVEL 2 &middot; ESSENTIAL</span>
+      Purchase Behavior
+    </div>
+    <div class="pyramid-level pyr-5" onclick="showSection(1)">
+      <span class="plabel">LEVEL 1 &middot; FOUNDATION</span>
+      Engagement Tiers
+    </div>
+  </div>
+
+  <h3>Why This Order Matters</h3>
+  <p><strong>Level 1 (Engagement Tiers)</strong> must come first because it protects your deliverability. If you're sending to unengaged subscribers, nothing else matters — ISPs will throttle or spam-folder you, and no amount of clever segmentation will save you.</p>
+  <p><strong>Level 2 (Purchase Behavior)</strong> separates buyers from non-buyers and identifies your most valuable customers. This is where revenue strategy begins.</p>
+  <p><strong>Level 3 (Customer Lifecycle)</strong> maps where each person is in their journey — new, active, at-risk, lapsed. This tells you what kind of message to send.</p>
+  <p><strong>Level 4 (Behavioral Signals)</strong> adds browse behavior, product interest, and on-site activity. This makes personalization possible.</p>
+  <p><strong>Level 5 (Predictive & RFM)</strong> uses data models to predict churn, expected next purchase, and customer value tiers. This is optimization territory — only build these when Levels 1-4 are solid.</p>
+
+  <h3>The "When Do I Build What?" Rule</h3>
+  <table class="priority-table">
+    <tr><th>When</th><th>Build These</th><th>Why Now</th></tr>
+    <tr><td><span class="priority-num">1</span> Day 1</td><td>Engagement tiers (30/60/90/180-day)</td><td>You cannot send a single campaign responsibly without these</td></tr>
+    <tr><td><span class="priority-num">2</span> Week 1</td><td>Buyers vs non-buyers, repeat buyers, VIP</td><td>Needed for flow targeting and campaign content strategy</td></tr>
+    <tr><td><span class="priority-num">3</span> Week 2-3</td><td>New customer, active, at-risk, lapsed</td><td>Needed for winback and retention flows</td></tr>
+    <tr><td><span class="priority-num">4</span> Month 2+</td><td>Browse behavior, product category interest</td><td>Only useful once you have flows and campaigns running</td></tr>
+    <tr><td><span class="priority-num">5</span> Month 3+</td><td>RFM scoring, predictive churn, CLV tiers</td><td>Requires enough data to be statistically meaningful</td></tr>
+  </table>
+
+  <h3>The Cardinal Rules</h3>
+  <div class="card open">
+    <div class="card-body" style="display:block;border-top:none;padding-top:0">
+      <p><strong>Rule 1 — Every segment needs a job.</strong> Before creating a segment, answer: "What will I do differently for these people?" If the answer is "nothing different," you don't need the segment. Segments without actions are clutter.</p>
+      <p><strong>Rule 2 — Segments should be mutually exclusive when possible.</strong> A subscriber sitting in "VIP" AND "At-Risk" AND "Discount Lover" creates conflicting priorities. Design your segments so each person has a clear primary classification at each level.</p>
+      <p><strong>Rule 3 — Name segments for humans, not machines.</strong> "Engaged_30d_Purchased_2x_AOV_Above_75" is unreadable. Use: "VIP — High-Value Repeat Buyer." Your future self (and your team) will thank you.</p>
+      <p><strong>Rule 4 — Audit quarterly.</strong> Segments drift. The "30-day engaged" segment you built in January might need adjusting if your send cadence changes. Set a quarterly calendar reminder to review segment definitions, sizes, and whether they're still being used.</p>
+      <p><strong>Rule 5 — Start simple, then layer.</strong> A brand-new account needs 8-12 segments. Not 40. Build the foundation, prove it works, then add complexity as the data and strategy demand it.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 1: ENGAGEMENT TIERS ═══════════════ -->
+<div class="section" id="sec-1">
+  <h2>Level 1: Engagement Tiers</h2>
+  <p class="section-intro">This is where every single Klaviyo account must start. Engagement tiers tell you WHO is actually paying attention — and who you should stop emailing before ISPs punish you. Build these on Day 1, no exceptions.</p>
+
+  <span class="level-badge l1">LEVEL 1 &middot; FOUNDATION &middot; BUILD FIRST</span>
+
+  <h3>The Core Model: 30/60/90/180 Day Tiers</h3>
+  <p>The concept is simple: group subscribers by how recently they interacted with your emails. "Interacted" = opened OR clicked within X days. The tiers create a natural sending hierarchy — send to your most engaged people most often, and to less engaged people less often.</p>
+
+  <div class="recipe">
+    <div class="recipe-label">Segment Recipe</div>
+    <div class="recipe-name">Engaged 30 Days</div>
+    <div class="recipe-desc">Your hottest audience. These people opened or clicked an email in the last 30 days. Send campaigns to them freely (3-5x per week if needed).</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Opened Email <span class="val">at least once in the last 30 days</span></div>
+    <div class="condition"><span class="op">OR</span> <span class="field">What someone has done</span> → Clicked Email <span class="val">at least once in the last 30 days</span></div>
+    <div class="use-for"><span class="use-tag">All campaigns</span><span class="use-tag">Flash sales</span><span class="use-tag">New arrivals</span><span class="use-tag">High-frequency sends</span></div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-label">Segment Recipe</div>
+    <div class="recipe-name">Engaged 60 Days</div>
+    <div class="recipe-desc">Warm audience. Opened or clicked within 60 days. Good for most promotional campaigns. Send 2-3x per week max.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Opened Email <span class="val">at least once in the last 60 days</span></div>
+    <div class="condition"><span class="op">OR</span> <span class="field">What someone has done</span> → Clicked Email <span class="val">at least once in the last 60 days</span></div>
+    <div class="use-for"><span class="use-tag">Regular campaigns</span><span class="use-tag">Sale announcements</span><span class="use-tag">Newsletters</span></div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-label">Segment Recipe</div>
+    <div class="recipe-name">Engaged 90 Days</div>
+    <div class="recipe-desc">Your maximum safe sending audience for most campaigns. Beyond this, you're risking deliverability.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Opened Email <span class="val">at least once in the last 90 days</span></div>
+    <div class="condition"><span class="op">OR</span> <span class="field">What someone has done</span> → Clicked Email <span class="val">at least once in the last 90 days</span></div>
+    <div class="use-for"><span class="use-tag">Major promotions</span><span class="use-tag">Black Friday</span><span class="use-tag">Product launches</span></div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-label">Segment Recipe</div>
+    <div class="recipe-name">Unengaged 90+ Days</div>
+    <div class="recipe-desc">These people haven't interacted in 3+ months. Do NOT send regular campaigns to them. Use only for sunset flow or re-engagement attempts.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Opened Email <span class="val">zero times in the last 90 days</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">What someone has done</span> → Clicked Email <span class="val">zero times in the last 90 days</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">What someone has done</span> → Received Email <span class="val">at least once in the last 90 days</span></div>
+    <div class="use-for"><span class="use-tag">Sunset flow only</span><span class="use-tag">Re-engagement campaign (once)</span><span class="use-tag">Suppression candidate</span></div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-label">Segment Recipe</div>
+    <div class="recipe-name">Never Engaged (Ghost Subscribers)</div>
+    <div class="recipe-desc">Subscribed but never opened or clicked anything. After 180 days, suppress these — they're hurting your sender reputation.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Opened Email <span class="val">zero times over all time</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">What someone has done</span> → Clicked Email <span class="val">zero times over all time</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">Properties about someone</span> → Date Added <span class="val">is more than 180 days ago</span></div>
+    <div class="use-for"><span class="use-tag">Suppress from all sends</span><span class="use-tag">Clean from list</span></div>
+  </div>
+
+  <h3>How to Actually Use These Tiers</h3>
+  <h4>Campaign Sending Strategy</h4>
+  <p><strong>Your default campaign audience = Engaged 30 Days.</strong> This is your bread and butter. Every regular campaign goes here. It's your safest, highest-performing audience.</p>
+  <p><strong>Expand to Engaged 60 Days</strong> for bigger moments — a sale launch, new product drop, or important brand announcement. You're trading a slightly lower engagement rate for more reach.</p>
+  <p><strong>Expand to Engaged 90 Days</strong> only for major events — Black Friday, annual sale, or truly important news. Send to this group no more than 2-3 times per month.</p>
+  <p><strong>Never send regular campaigns to Unengaged 90+.</strong> These people get the sunset/re-engagement flow and nothing else.</p>
+
+  <h4>The Apple MPP Adjustment</h4>
+  <p>Since iOS 15, Apple's Mail Privacy Protection (MPP) pre-loads email pixels, making "opens" unreliable for Apple Mail users. To account for this:</p>
+  <p><strong>Option A (Conservative):</strong> Build a "Click-Engaged 30/60/90" variant using only clicks (not opens). Use these for your actual sending decisions, and keep the open-based versions for reference only.</p>
+  <p><strong>Option B (Practical):</strong> Keep using open+click segments but watch your click RATES closely. If open rates look healthy but click rates are low, your "engaged" audience includes a lot of MPP-inflated opens. Tighten to click-only.</p>
+
+  <h4>Sizing Guide</h4>
+  <p>Healthy proportions for a DTC brand sending 3-4x per week:</p>
+  <p>• Engaged 30d: 35-50% of total mailable list<br>
+  • Engaged 60d: 50-65% of total mailable list<br>
+  • Engaged 90d: 65-80% of total mailable list<br>
+  • Unengaged 90+: 15-30% (if higher, you have a list health problem)</p>
+</div>
+
+<!-- ═══════════════ SECTION 2: PURCHASE BEHAVIOR ═══════════════ -->
+<div class="section" id="sec-2">
+  <h2>Level 2: Purchase Behavior</h2>
+  <p class="section-intro">Once you know who's paying attention (Level 1), you need to know who's paying money. Purchase segments separate your audience by economic value and buying patterns — this is where revenue strategy starts.</p>
+
+  <span class="level-badge l2">LEVEL 2 &middot; ESSENTIAL &middot; BUILD IN WEEK 1</span>
+
+  <h3>The Core Purchase Segments</h3>
+
+  <div class="recipe">
+    <div class="recipe-label">Segment Recipe</div>
+    <div class="recipe-name">Non-Purchasers (Subscribers Only)</div>
+    <div class="recipe-desc">People on your list who have never bought. This is typically 60-75% of most DTC email lists. They need a fundamentally different messaging strategy than buyers.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Placed Order <span class="val">zero times over all time</span></div>
+    <div class="use-for"><span class="use-tag">First-purchase incentives</span><span class="use-tag">Social proof content</span><span class="use-tag">Education sequences</span><span class="use-tag">Different campaign content</span></div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-label">Segment Recipe</div>
+    <div class="recipe-name">One-Time Buyers</div>
+    <div class="recipe-desc">Purchased exactly once. Your biggest revenue opportunity — converting these into repeat buyers. For subscriptions: people who ordered once but didn't subscribe.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Placed Order <span class="val">exactly 1 time over all time</span></div>
+    <div class="use-for"><span class="use-tag">Post-purchase nurture</span><span class="use-tag">Cross-sell flows</span><span class="use-tag">Subscription upsell</span><span class="use-tag">Review requests</span></div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-label">Segment Recipe</div>
+    <div class="recipe-name">Repeat Buyers (2+ Orders)</div>
+    <div class="recipe-desc">Purchased 2 or more times. These are your proven customers — they've overcome the hardest barrier (coming back). Treat them differently than one-timers.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Placed Order <span class="val">at least 2 times over all time</span></div>
+    <div class="use-for"><span class="use-tag">Loyalty rewards</span><span class="use-tag">Early access</span><span class="use-tag">Referral programs</span><span class="use-tag">New product launches</span></div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-label">Segment Recipe</div>
+    <div class="recipe-name">VIP Customers (High-Value)</div>
+    <div class="recipe-desc">Your top 10-15% of customers by revenue. Define using a combination of order count AND total spend. These people fund your business — treat them like royalty.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Placed Order <span class="val">at least 3 times over all time</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">Properties about someone</span> → Total Revenue <span class="val">is greater than $200</span> (adjust to your AOV × 3)</div>
+    <div class="use-for"><span class="use-tag">VIP-only promotions</span><span class="use-tag">Exclusive early access</span><span class="use-tag">Personal outreach</span><span class="use-tag">High-ticket launches</span></div>
+  </div>
+
+  <h3>Value-Based Segments (AOV Tiers)</h3>
+
+  <div class="recipe">
+    <div class="recipe-label">Segment Recipe</div>
+    <div class="recipe-name">High AOV Buyers</div>
+    <div class="recipe-desc">Customers whose average order value is above your brand's AOV. These people respond better to premium positioning, bundles, and high-ticket items than to discounts.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">Properties about someone</span> → Average Order Value <span class="val">is greater than [your brand AOV × 1.5]</span></div>
+    <div class="use-for"><span class="use-tag">Premium product launches</span><span class="use-tag">Bundle offers</span><span class="use-tag">Minimal discounting</span></div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-label">Segment Recipe</div>
+    <div class="recipe-name">Discount Buyers Only</div>
+    <div class="recipe-desc">People who ONLY buy when there's a discount. Identify by: all their orders used a coupon code. These need a strategy to wean them off discounts.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Placed Order <span class="val">at least 1 time over all time</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">What someone has done</span> → Placed Order where Discount Code is not blank <span class="val">equals total order count</span></div>
+    <div class="use-for"><span class="use-tag">Value-add content (not discounts)</span><span class="use-tag">Bundle promotions</span><span class="use-tag">Free gift with purchase</span></div>
+  </div>
+
+  <h3>Subscription-Specific Segments</h3>
+  <p>If your brand sells subscription products (supplements, coffee, skincare, pet food, etc.), you need these additional segments:</p>
+
+  <div class="recipe">
+    <div class="recipe-label">Segment Recipe — Subscription</div>
+    <div class="recipe-name">Active Subscribers</div>
+    <div class="recipe-desc">People with a currently active subscription. These are your most predictable revenue. Focus on reducing churn, not selling more.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">Properties about someone</span> → Subscription Status <span class="val">equals "active"</span></div>
+    <div class="use-for"><span class="use-tag">Usage tips / education</span><span class="use-tag">Cross-sell complementary products</span><span class="use-tag">Community building</span><span class="use-tag">Skip prevention</span></div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-label">Segment Recipe — Subscription</div>
+    <div class="recipe-name">Cancelled Subscribers</div>
+    <div class="recipe-desc">People who had a subscription but cancelled. These are high-intent winback targets — they already loved the product enough to subscribe once.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">Properties about someone</span> → Subscription Status <span class="val">equals "cancelled"</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">What someone has done</span> → Subscription Cancelled <span class="val">at least once over all time</span></div>
+    <div class="use-for"><span class="use-tag">Winback flow</span><span class="use-tag">Reactivation offer</span><span class="use-tag">Survey (why did you leave?)</span></div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-label">Segment Recipe — Subscription</div>
+    <div class="recipe-name">Buyers Not Yet Subscribed</div>
+    <div class="recipe-desc">People who've bought the product (especially 2+ times) but haven't started a subscription. Prime upsell targets for subscribe-and-save.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Placed Order <span class="val">at least 2 times over all time</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">Properties about someone</span> → Subscription Status <span class="val">is not "active"</span></div>
+    <div class="use-for"><span class="use-tag">Subscribe & save offers</span><span class="use-tag">Convenience messaging</span><span class="use-tag">Cost-savings comparison</span></div>
+  </div>
+
+  <h3>The Strategic Insight</h3>
+  <p>The biggest mistake with purchase segments is treating all buyers the same. A one-time buyer who spent $30 six months ago needs completely different messaging than a VIP who's spent $800 across 8 orders. The one-timer needs education and trust-building. The VIP needs exclusivity and recognition. Sending the same "20% OFF!" campaign to both is lazy strategy.</p>
+</div>
+
+<!-- ═══════════════ SECTION 3: LIFECYCLE ═══════════════ -->
+<div class="section" id="sec-3">
+  <h2>Level 3: Customer Lifecycle</h2>
+  <p class="section-intro">Lifecycle segments answer: "Where is this person in their relationship with our brand?" This determines the TONE and PURPOSE of your messaging — are you introducing yourself, nurturing loyalty, or trying to win someone back?</p>
+
+  <span class="level-badge l3">LEVEL 3 &middot; GROWTH &middot; BUILD IN WEEKS 2-3</span>
+
+  <h3>The Lifecycle Map</h3>
+  <p>Every customer moves through predictable stages. Your job is to identify which stage they're in and deliver the right message at the right time. Here's the model:</p>
+
+  <div class="recipe">
+    <div class="recipe-label">Lifecycle Stage</div>
+    <div class="recipe-name">New Subscriber (Pre-Purchase)</div>
+    <div class="recipe-desc">Joined your list in the last 14-30 days and hasn't purchased yet. They're in discovery mode — curious but uncommitted. Your welcome flow handles these, but you also need a segment for campaign exclusion.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">Properties about someone</span> → Date Added <span class="val">is in the last 14 days</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">What someone has done</span> → Placed Order <span class="val">zero times over all time</span></div>
+    <div class="use-for"><span class="use-tag">Exclude from hard-sell campaigns</span><span class="use-tag">Let welcome flow run</span><span class="use-tag">Soft content only</span></div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-label">Lifecycle Stage</div>
+    <div class="recipe-name">New Customer (First 30 Days Post-Purchase)</div>
+    <div class="recipe-desc">Bought for the first time within the last 30 days. They're in the "honeymoon" phase — excited about their purchase, most receptive to brand messaging.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Placed Order <span class="val">exactly 1 time over all time</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">What someone has done</span> → Placed Order <span class="val">at least once in the last 30 days</span></div>
+    <div class="use-for"><span class="use-tag">Post-purchase education</span><span class="use-tag">Product tips</span><span class="use-tag">Review request</span><span class="use-tag">Cross-sell after delivery</span></div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-label">Lifecycle Stage</div>
+    <div class="recipe-name">Active Customer</div>
+    <div class="recipe-desc">Has purchased AND engaged with emails recently. These are your healthy, active relationships. Keep them happy with consistent value.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Placed Order <span class="val">at least once in the last 90 days</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">What someone has done</span> → Opened Email or Clicked Email <span class="val">at least once in the last 30 days</span></div>
+    <div class="use-for"><span class="use-tag">Regular campaigns</span><span class="use-tag">New products</span><span class="use-tag">Loyalty perks</span><span class="use-tag">Community content</span></div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-label">Lifecycle Stage</div>
+    <div class="recipe-name">At-Risk Customer</div>
+    <div class="recipe-desc">Previously active buyer who's going quiet. Hasn't purchased in 60-120 days (adjust to your brand's typical repurchase window). They're drifting away — intervene now before they become lapsed.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Placed Order <span class="val">at least once over all time</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">What someone has done</span> → Placed Order <span class="val">zero times in the last 90 days</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">What someone has done</span> → Placed Order <span class="val">at least once in the last 180 days</span></div>
+    <div class="use-for"><span class="use-tag">Winback flow trigger</span><span class="use-tag">"We miss you" campaigns</span><span class="use-tag">Incentive offers</span><span class="use-tag">Feedback surveys</span></div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-label">Lifecycle Stage</div>
+    <div class="recipe-name">Lapsed Customer</div>
+    <div class="recipe-desc">Hasn't purchased in 180+ days. They've essentially left. Aggressive winback is your last shot. If they don't respond, move to sunset.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Placed Order <span class="val">at least once over all time</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">What someone has done</span> → Placed Order <span class="val">zero times in the last 180 days</span></div>
+    <div class="use-for"><span class="use-tag">Last-chance winback</span><span class="use-tag">Major discount offer</span><span class="use-tag">Sunset if no response</span></div>
+  </div>
+
+  <h3>Subscription Lifecycle Additions</h3>
+
+  <div class="recipe">
+    <div class="recipe-label">Subscription Lifecycle</div>
+    <div class="recipe-name">Pre-Churn (Skip/Pause Signal)</div>
+    <div class="recipe-desc">Active subscriber who just skipped a shipment or paused their subscription. This is the #1 churn predictor — 60% of people who skip will cancel within 60 days.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Subscription Skipped or Paused <span class="val">at least once in the last 14 days</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">Properties about someone</span> → Subscription Status <span class="val">equals "active"</span></div>
+    <div class="use-for"><span class="use-tag">Churn prevention flow</span><span class="use-tag">Offer frequency change</span><span class="use-tag">Product swap suggestion</span></div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-label">Subscription Lifecycle</div>
+    <div class="recipe-name">New Subscriber — First 3 Shipments</div>
+    <div class="recipe-desc">The first 3 subscription deliveries are the danger zone. If they survive these, retention rates stabilize. This segment gets extra nurturing and "how to use" content.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">Properties about someone</span> → Subscription Status <span class="val">equals "active"</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">Properties about someone</span> → Total Subscription Orders <span class="val">is less than or equal to 3</span></div>
+    <div class="use-for"><span class="use-tag">Onboarding tips</span><span class="use-tag">Usage reminders</span><span class="use-tag">"What to expect" content</span><span class="use-tag">Community intro</span></div>
+  </div>
+
+  <h3>Using Lifecycle Segments Strategically</h3>
+  <p><strong>The key insight:</strong> lifecycle stage determines MESSAGE TYPE, while engagement tier determines WHETHER to send. A customer can be "Active" (lifecycle) but "Unengaged 90+" (engagement) — meaning they're buying but ignoring your emails (maybe they buy through retargeting ads). In that case, you wouldn't email them campaigns, but your flows would still fire based on their purchase activity.</p>
+  <p><strong>Campaign content strategy by lifecycle:</strong></p>
+  <p>• New Subscribers → Educational, trust-building, social proof<br>
+  • New Customers → Product tips, cross-sell, community<br>
+  • Active Customers → New products, loyalty, exclusive content<br>
+  • At-Risk → Emotional (we miss you), incentive, feedback<br>
+  • Lapsed → Big offer, "last chance," product updates they missed</p>
+</div>
+
+<!-- ═══════════════ SECTION 4: BEHAVIORAL ═══════════════ -->
+<div class="section" id="sec-4">
+  <h2>Level 4: Behavioral Signals</h2>
+  <p class="section-intro">Behavioral segments capture what people are DOING on your site and in your emails — what they browse, what they click, what products they're interested in. This is where personalization becomes possible.</p>
+
+  <span class="level-badge l4">LEVEL 4 &middot; ADVANCED &middot; BUILD IN MONTH 2+</span>
+
+  <h3>Browse & Product Interest Segments</h3>
+
+  <div class="recipe">
+    <div class="recipe-label">Segment Recipe</div>
+    <div class="recipe-name">Category Enthusiast: [Category Name]</div>
+    <div class="recipe-desc">People who've viewed products in a specific category 3+ times in the last 30 days. Create one of these per top-selling category. Use for targeted campaigns and product recommendations.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Viewed Product <span class="val">at least 3 times in the last 30 days</span></div>
+    <div class="condition"><span class="op">WHERE</span> <span class="field">Product Category</span> <span class="val">equals "[Your Category]"</span></div>
+    <div class="use-for"><span class="use-tag">Category-specific campaigns</span><span class="use-tag">New arrival alerts</span><span class="use-tag">Targeted product recs</span></div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-label">Segment Recipe</div>
+    <div class="recipe-name">High-Intent Browsers (No Purchase)</div>
+    <div class="recipe-desc">People who viewed 5+ products in the last 7 days but haven't bought. They're shopping actively — they might need a nudge (social proof, limited stock, or a small incentive).</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Viewed Product <span class="val">at least 5 times in the last 7 days</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">What someone has done</span> → Placed Order <span class="val">zero times in the last 7 days</span></div>
+    <div class="use-for"><span class="use-tag">Browse abandonment flow</span><span class="use-tag">Social proof campaigns</span><span class="use-tag">Limited-time offers</span></div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-label">Segment Recipe</div>
+    <div class="recipe-name">Price Sensitive Browsers</div>
+    <div class="recipe-desc">People who repeatedly view products but only buy on sale. Track by: viewed products multiple times + only ordered with discount codes. These respond to "back in stock at lower price" messaging.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Viewed Product <span class="val">at least 5 times in the last 30 days</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">What someone has done</span> → Placed Order where Discount Code is not blank <span class="val">at least once over all time</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">What someone has done</span> → Placed Order where Discount Code is blank <span class="val">zero times over all time</span></div>
+    <div class="use-for"><span class="use-tag">Sale announcements (priority)</span><span class="use-tag">Price drop alerts</span><span class="use-tag">Bundle value messaging</span></div>
+  </div>
+
+  <h3>Email Behavior Segments</h3>
+
+  <div class="recipe">
+    <div class="recipe-label">Segment Recipe</div>
+    <div class="recipe-name">Clickers Who Don't Buy</div>
+    <div class="recipe-desc">People who click emails frequently but haven't purchased recently. They're interested but something stops them at checkout — price? shipping? trust?</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Clicked Email <span class="val">at least 3 times in the last 30 days</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">What someone has done</span> → Placed Order <span class="val">zero times in the last 60 days</span></div>
+    <div class="use-for"><span class="use-tag">Free shipping offers</span><span class="use-tag">Trust-building content</span><span class="use-tag">Reviews/testimonials</span><span class="use-tag">Small incentive</span></div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-label">Segment Recipe</div>
+    <div class="recipe-name">SMS Preferred</div>
+    <div class="recipe-desc">People who click SMS but rarely open emails. These subscribers should get your high-value messages via SMS rather than email.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Clicked SMS <span class="val">at least 2 times in the last 30 days</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">What someone has done</span> → Clicked Email <span class="val">zero times in the last 60 days</span></div>
+    <div class="use-for"><span class="use-tag">SMS-first for important campaigns</span><span class="use-tag">Channel preference optimization</span></div>
+  </div>
+
+  <h3>When to Build These</h3>
+  <p><strong>Don't rush to Level 4.</strong> Behavioral segments are only useful if you have enough traffic data (at least 30 days of Klaviyo tracking) AND you have campaigns/flows that will actually use them. Building 15 category segments when you're only sending 2 campaigns per week creates complexity without payoff.</p>
+  <p><strong>Start with your top 3-5 product categories.</strong> Look at your sales data — which categories drive 80% of revenue? Build interest segments for those first. Add more as your personalization strategy matures.</p>
+</div>
+
+<!-- ═══════════════ SECTION 5: PREDICTIVE & RFM ═══════════════ -->
+<div class="section" id="sec-5">
+  <h2>Level 5: Predictive &amp; RFM</h2>
+  <p class="section-intro">RFM (Recency, Frequency, Monetary) scoring is the gold standard for customer value segmentation. It combines three data points into a single framework that tells you exactly how valuable each customer is — and what they need from you.</p>
+
+  <span class="level-badge l5">LEVEL 5 &middot; OPTIONAL &middot; BUILD IN MONTH 3+</span>
+
+  <h3>Understanding RFM</h3>
+  <p><strong>R = Recency</strong> — How recently did they purchase? (More recent = better)<br>
+  <strong>F = Frequency</strong> — How often do they purchase? (More frequent = better)<br>
+  <strong>M = Monetary</strong> — How much do they spend total? (Higher = better)</p>
+  <p>Each customer gets a score of 1-5 on each dimension. A "555" customer is your best (purchased recently, buys often, spends a lot). A "111" is your worst (purchased long ago, only once, spent little).</p>
+
+  <h3>Practical RFM Segments for Klaviyo</h3>
+  <p>You don't need to implement full 125-cell RFM scoring (5×5×5). Instead, create these practical groups:</p>
+
+  <div class="recipe">
+    <div class="recipe-label">RFM Segment</div>
+    <div class="recipe-name">Champions (High R, High F, High M)</div>
+    <div class="recipe-desc">Bought recently, buy often, spend the most. These are your top 5-10%. They're loyal, high-value, and your best brand ambassadors.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Placed Order <span class="val">at least once in the last 30 days</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">What someone has done</span> → Placed Order <span class="val">at least 4 times over all time</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">Properties about someone</span> → Total Revenue <span class="val">is greater than [top 10% threshold]</span></div>
+    <div class="use-for"><span class="use-tag">Referral program</span><span class="use-tag">Early access</span><span class="use-tag">VIP events</span><span class="use-tag">Co-creation/feedback</span><span class="use-tag">NO discounts needed</span></div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-label">RFM Segment</div>
+    <div class="recipe-name">Loyal Customers (High F, Medium-High M)</div>
+    <div class="recipe-desc">Buy frequently and spend well, but recency might vary. These are reliable repeat customers — focus on maintaining the relationship.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Placed Order <span class="val">at least 3 times over all time</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">Properties about someone</span> → Total Revenue <span class="val">is greater than [your AOV × 4]</span></div>
+    <div class="use-for"><span class="use-tag">Loyalty rewards</span><span class="use-tag">New product launches</span><span class="use-tag">Exclusive content</span><span class="use-tag">Birthday/anniversary perks</span></div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-label">RFM Segment</div>
+    <div class="recipe-name">Potential Loyalists (High R, Low-Medium F)</div>
+    <div class="recipe-desc">Bought recently (1-2 times) and show potential but haven't yet become repeat buyers. Your biggest opportunity for growth — nurture these into the Loyal tier.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Placed Order <span class="val">at least once in the last 30 days</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">What someone has done</span> → Placed Order <span class="val">at most 2 times over all time</span></div>
+    <div class="use-for"><span class="use-tag">Post-purchase nurture</span><span class="use-tag">Cross-sell flows</span><span class="use-tag">Subscription upsell</span><span class="use-tag">Second purchase incentive</span></div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-label">RFM Segment</div>
+    <div class="recipe-name">At Risk (Low R, Previously High F or M)</div>
+    <div class="recipe-desc">Used to be great customers but haven't purchased recently. They're slipping away. This is your highest-priority winback group because recovery is still possible.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Placed Order <span class="val">zero times in the last 90 days</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">What someone has done</span> → Placed Order <span class="val">at least 3 times over all time</span></div>
+    <div class="use-for"><span class="use-tag">Priority winback</span><span class="use-tag">Personal outreach</span><span class="use-tag">Significant incentive</span><span class="use-tag">"What's new since you left" content</span></div>
+  </div>
+
+  <div class="recipe">
+    <div class="recipe-label">RFM Segment</div>
+    <div class="recipe-name">Hibernating (Low R, Low F, Low M)</div>
+    <div class="recipe-desc">Bought once, long ago, didn't spend much. Lowest priority for recovery. Send one last attempt, then sunset. Don't waste resources here.</div>
+    <div class="condition"><span class="op">IF</span> <span class="field">What someone has done</span> → Placed Order <span class="val">exactly 1 time over all time</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">What someone has done</span> → Placed Order <span class="val">zero times in the last 180 days</span></div>
+    <div class="condition"><span class="op">AND</span> <span class="field">Properties about someone</span> → Total Revenue <span class="val">is less than [your AOV]</span></div>
+    <div class="use-for"><span class="use-tag">One-shot winback</span><span class="use-tag">Sunset flow</span><span class="use-tag">List cleanup</span></div>
+  </div>
+
+  <h3>Klaviyo's Built-In Predictive Analytics</h3>
+  <p>Klaviyo offers built-in predictive analytics (for accounts with enough data). These add properties to profiles automatically:</p>
+  <p><strong>Predicted CLV:</strong> Expected total revenue from this customer. Use to create "High CLV" and "Low CLV" segments for differentiated treatment.<br>
+  <strong>Expected Date of Next Order:</strong> When they're likely to buy again. Use to time replenishment or nudge campaigns.<br>
+  <strong>Churn Risk:</strong> Probability they won't buy again. Use to trigger preemptive winback flows before they're gone.</p>
+  <p><em>Note: Predictive analytics requires minimum 500 customers with at least 180 days of data. If your account is newer or smaller, use manual RFM segments instead.</em></p>
+</div>
+
+<!-- ═══════════════ SECTION 6: DECISION TREE ═══════════════ -->
+<div class="section" id="sec-6">
+  <h2>Decision Tree: Which Segment Do I Use?</h2>
+  <p class="section-intro">The most common question: "I'm about to do X — which segment should I send to?" Use this interactive decision tree to find your answer in seconds.</p>
+
+  <h3>Campaign Audience Selector</h3>
+  <div id="dt-campaign" class="dt-node question">
+    <div class="dt-q">What type of campaign are you sending?</div>
+    <div class="dt-options">
+      <div class="dt-opt" onclick="showDT('promo')"><span class="arrow">→</span> Promotional (sale, discount, limited offer)</div>
+      <div class="dt-opt" onclick="showDT('content')"><span class="arrow">→</span> Content (newsletter, education, brand story)</div>
+      <div class="dt-opt" onclick="showDT('launch')"><span class="arrow">→</span> Product launch or new arrival</div>
+      <div class="dt-opt" onclick="showDT('urgent')"><span class="arrow">→</span> Major event (Black Friday, annual sale)</div>
+    </div>
+  </div>
+
+  <div id="dt-promo" class="dt-node answer" style="display:none">
+    <div class="dt-q">Promotional Campaign → Audience Decision</div>
+    <p><strong>Standard promotion (weekly sale, seasonal offer):</strong></p>
+    <p>→ Send to: <strong>Engaged 30 Days</strong> + exclude anyone who purchased in last 48 hours</p>
+    <p><strong>Larger promotion (site-wide sale, clearance):</strong></p>
+    <p>→ Send to: <strong>Engaged 60 Days</strong> + exclude recent purchasers</p>
+    <p><strong>Who to NEVER include in promos:</strong></p>
+    <p>• New subscribers in active welcome flow (let the flow do its job)<br>• Anyone who purchased same product in last 7 days<br>• Unengaged 90+ (protect deliverability)</p>
+    <p style="margin-top:16px"><a href="#" onclick="resetDT();return false" style="color:var(--accent)">← Start over</a></p>
+  </div>
+
+  <div id="dt-content" class="dt-node answer" style="display:none">
+    <div class="dt-q">Content Campaign → Audience Decision</div>
+    <p><strong>For regular newsletters and educational content:</strong></p>
+    <p>→ Send to: <strong>Engaged 30 Days</strong> (your most active readers will engage)</p>
+    <p><strong>For important brand announcements:</strong></p>
+    <p>→ Send to: <strong>Engaged 60 Days</strong> (slightly wider reach for bigger news)</p>
+    <p><strong>Content personalization layer:</strong></p>
+    <p>• Use Level 4 (behavioral) segments to choose WHICH content they see<br>• Category enthusiasts get category-specific content blocks<br>• New subscribers get beginner content; VIPs get advanced/insider content</p>
+    <p style="margin-top:16px"><a href="#" onclick="resetDT();return false" style="color:var(--accent)">← Start over</a></p>
+  </div>
+
+  <div id="dt-launch" class="dt-node answer" style="display:none">
+    <div class="dt-q">Product Launch → Audience Decision</div>
+    <p><strong>Phase 1 — VIP Early Access (24-48 hours before public):</strong></p>
+    <p>→ Send to: <strong>VIP Customers</strong> (Level 2) + <strong>Category Enthusiasts</strong> for that product type (Level 4)</p>
+    <p><strong>Phase 2 — General Launch:</strong></p>
+    <p>→ Send to: <strong>Engaged 30 Days</strong></p>
+    <p><strong>Phase 3 — Extended Reach (if inventory allows):</strong></p>
+    <p>→ Send to: <strong>Engaged 60 Days</strong> who didn't open Phase 2 (use "has not received email with tag [launch-name] campaign" filter)</p>
+    <p><strong>SMS supplement:</strong> Send to SMS subscribers who haven't clicked the email within 4 hours</p>
+    <p style="margin-top:16px"><a href="#" onclick="resetDT();return false" style="color:var(--accent)">← Start over</a></p>
+  </div>
+
+  <div id="dt-urgent" class="dt-node answer" style="display:none">
+    <div class="dt-q">Major Event → Audience Decision</div>
+    <p><strong>This is the ONE time you expand to your widest engaged audience.</strong></p>
+    <p>→ Send to: <strong>Engaged 90 Days</strong> (your maximum safe audience)</p>
+    <p><strong>Phased approach for Black Friday:</strong></p>
+    <p>• Day before: VIPs only (early access)<br>• Launch day AM: Engaged 30 Days<br>• Launch day PM: Engaged 60 Days (non-openers from AM send)<br>• Day 2: Engaged 90 Days (non-openers/non-buyers)</p>
+    <p><strong>Still NEVER send to Unengaged 90+.</strong> Not even for Black Friday. If they haven't opened in 3 months, your Black Friday email will hit spam — hurting deliverability for everyone else right when it matters most.</p>
+    <p style="margin-top:16px"><a href="#" onclick="resetDT();return false" style="color:var(--accent)">← Start over</a></p>
+  </div>
+
+  <h3>Flow Targeting Quick Reference</h3>
+  <table class="priority-table">
+    <tr><th>Flow</th><th>Entry Trigger</th><th>Segment Filter</th><th>Why</th></tr>
+    <tr><td>Welcome</td><td>Subscribes to list</td><td>Has not placed order</td><td>Don't welcome someone who already bought</td></tr>
+    <tr><td>Abandoned Cart</td><td>Started Checkout</td><td>Has not placed order since starting flow</td><td>Don't nag people who already converted</td></tr>
+    <tr><td>Browse Abandon</td><td>Viewed Product 2x+</td><td>Not in active cart flow + not purchased in 24h</td><td>Avoid overlap with cart flow</td></tr>
+    <tr><td>Post-Purchase</td><td>Placed Order</td><td>First-time buyers only (or: order count = 1)</td><td>Different messaging for first vs repeat</td></tr>
+    <tr><td>Winback</td><td>Enters "At-Risk" segment</td><td>Was previously active buyer</td><td>Only winback people worth winning back</td></tr>
+    <tr><td>Replenishment</td><td>X days since last order</td><td>Active subscribers excluded (they auto-receive)</td><td>Don't send reorder emails to subscribers</td></tr>
+    <tr><td>VIP Thank You</td><td>Enters VIP segment</td><td>None needed</td><td>Celebrate the milestone</td></tr>
+    <tr><td>Sunset</td><td>Enters "Unengaged 180d"</td><td>Has received at least 10 emails</td><td>Give them a fair chance before sunsetting</td></tr>
+  </table>
+</div>
+
+<!-- ═══════════════ SECTION 7: SEGMENT BUILDER ═══════════════ -->
+<div class="section" id="sec-7">
+  <h2>Interactive Segment Builder</h2>
+  <p class="section-intro">Input your client's details below and get a complete, prioritized segment architecture with exact Klaviyo conditions — tailored to their specific business model, list size, and maturity.</p>
+
+  <div class="builder">
+    <h3 style="margin-top:0">Client Profile</h3>
+    <div class="builder-row">
+      <div class="builder-field">
+        <label>Business Model</label>
+        <select id="b-model">
+          <option value="dtc">DTC Ecommerce (Shopify)</option>
+          <option value="sub">Subscription / Replenishment</option>
+          <option value="hybrid">Hybrid (One-time + Subscription)</option>
+        </select>
+      </div>
+      <div class="builder-field">
+        <label>List Size (Total Profiles)</label>
+        <select id="b-size">
+          <option value="small">Under 10,000</option>
+          <option value="medium">10,000 - 50,000</option>
+          <option value="large">50,000 - 200,000</option>
+          <option value="xlarge">200,000+</option>
+        </select>
+      </div>
+    </div>
+    <div class="builder-row">
+      <div class="builder-field">
+        <label>Average Order Value</label>
+        <select id="b-aov">
+          <option value="low">Under $30</option>
+          <option value="medium">$30 - $75</option>
+          <option value="high">$75 - $150</option>
+          <option value="premium">$150+</option>
+        </select>
+      </div>
+      <div class="builder-field">
+        <label>Product Categories</label>
+        <select id="b-cats">
+          <option value="few">1-3 categories</option>
+          <option value="moderate">4-8 categories</option>
+          <option value="many">9+ categories</option>
+        </select>
+      </div>
+    </div>
+    <div class="builder-row">
+      <div class="builder-field">
+        <label>Current Maturity</label>
+        <select id="b-maturity">
+          <option value="new">New account (0-30 days on Klaviyo)</option>
+          <option value="basic">Basic (some flows, few segments)</option>
+          <option value="growing">Growing (active flows + campaigns)</option>
+          <option value="advanced">Advanced (looking to optimize)</option>
+        </select>
+      </div>
+      <div class="builder-field">
+        <label>SMS Enabled?</label>
+        <select id="b-sms">
+          <option value="no">No</option>
+          <option value="yes">Yes</option>
+        </select>
+      </div>
+    </div>
+    <button class="builder-btn" onclick="generateSegments()">Generate Segment Architecture →</button>
+
+    <div class="builder-output" id="builderOutput" style="display:none"></div>
+  </div>
+</div>
+</div><!-- end .main -->
+
+<script>
+/* Navigation */
+function showSection(i){
+  document.querySelectorAll('.section').forEach(function(s,idx){s.classList.toggle('active',idx===i);});
+  document.querySelectorAll('.tab').forEach(function(t,idx){t.classList.toggle('active',idx===i);});
+  window.scrollTo(0,0);
+}
+
+/* Card toggle */
+document.querySelectorAll('.card-head').forEach(function(head){
+  head.addEventListener('click',function(){this.parentElement.classList.toggle('open');});
+});
+
+/* Decision Tree */
+function showDT(id){
+  document.getElementById('dt-campaign').style.display='none';
+  document.getElementById('dt-'+id).style.display='block';
+}
+function resetDT(){
+  document.querySelectorAll('[id^="dt-"]').forEach(function(el){el.style.display='none';});
+  document.getElementById('dt-campaign').style.display='block';
+}
+
+/* Segment Builder */
+function generateSegments(){
+  var model=document.getElementById('b-model').value;
+  var size=document.getElementById('b-size').value;
+  var aov=document.getElementById('b-aov').value;
+  var cats=document.getElementById('b-cats').value;
+  var maturity=document.getElementById('b-maturity').value;
+  var sms=document.getElementById('b-sms').value;
+
+  var segments=[];
+  var phase1=[], phase2=[], phase3=[];
+
+  // PHASE 1: Always needed (Level 1 + basic Level 2)
+  phase1.push({name:'Engaged 30 Days',desc:'Opened or clicked email in last 30 days. Your default campaign audience.',use:'All regular campaigns, A/B tests'});
+  phase1.push({name:'Engaged 60 Days',desc:'Opened or clicked email in last 60 days. Extended reach for bigger moments.',use:'Sale launches, important announcements'});
+  phase1.push({name:'Engaged 90 Days',desc:'Opened or clicked email in last 90 days. Maximum safe send audience.',use:'Black Friday, major events only'});
+  phase1.push({name:'Unengaged 90+ Days',desc:'No opens or clicks in 90+ days. Sunset candidates.',use:'Sunset flow only, then suppress'});
+  phase1.push({name:'Non-Purchasers',desc:'On list but never ordered. Needs different content than buyers.',use:'First-purchase campaigns, welcome flow'});
+  phase1.push({name:'One-Time Buyers',desc:'Exactly 1 order. Focus: get the second purchase.',use:'Post-purchase flow, cross-sell, repeat incentive'});
+  phase1.push({name:'Repeat Buyers (2+)',desc:'Ordered 2+ times. Proven loyal — reward and retain.',use:'Loyalty perks, new launches, referral program'});
+
+  // Conditional: VIP threshold based on AOV
+  var vipThreshold = aov==='low'?'$75':aov==='medium'?'$150':aov==='high'?'$300':'$500';
+  phase1.push({name:'VIP Customers',desc:'3+ orders AND total spend above '+vipThreshold+'. Your top 10-15%.',use:'VIP-only offers, early access, no discounts needed'});
+
+  // PHASE 2: Lifecycle (Level 3)
+  phase2.push({name:'New Subscribers (Pre-Purchase)',desc:'Joined list within 14 days, no order yet. In welcome flow.',use:'Exclude from campaigns while welcome flow runs'});
+  phase2.push({name:'New Customers (First 30d)',desc:'First purchase within 30 days. In honeymoon phase.',use:'Post-purchase education, cross-sell after delivery'});
+  phase2.push({name:'Active Customers',desc:'Purchased in last 90 days + engaged with emails.',use:'Standard campaigns, new products, loyalty content'});
+  phase2.push({name:'At-Risk Customers',desc:'Previously bought but no order in 60-120 days.',use:'Winback flow trigger, incentive campaigns'});
+  phase2.push({name:'Lapsed Customers',desc:'No purchase in 180+ days. Last chance to recover.',use:'Final winback attempt, then sunset'});
+
+  // Subscription-specific
+  if(model==='sub'||model==='hybrid'){
+    phase2.push({name:'Active Subscribers',desc:'Currently on active subscription plan.',use:'Retention content, usage tips, cross-sell complementary'});
+    phase2.push({name:'Cancelled Subscribers',desc:'Had subscription but cancelled. High-value winback.',use:'Re-subscribe flow, survey, reactivation offer'});
+    phase2.push({name:'Pre-Churn (Skip/Pause)',desc:'Active subscriber who just skipped or paused. #1 churn signal.',use:'Churn prevention flow, offer frequency change'});
+    phase2.push({name:'Buyers Not Subscribed',desc:'Ordered 2+ times but not on subscription. Upsell target.',use:'Subscribe-and-save messaging, savings comparison'});
+  }
+
+  // PHASE 3: Advanced (Level 4-5)
+  if(maturity!=='new'){
+    if(cats!=='few'){
+      phase3.push({name:'Category Enthusiast segments (top 3-5)',desc:'Viewed/bought from specific category 3+ times in 30 days.',use:'Category-specific campaigns, new arrivals by category'});
+    }
+    phase3.push({name:'High-Intent Non-Buyers',desc:'Viewed 5+ products in 7 days without purchasing.',use:'Browse abandonment, social proof, small incentive'});
+    phase3.push({name:'Clickers Who Don\'t Buy',desc:'Click emails frequently but haven\'t purchased in 60 days.',use:'Trust-building, free shipping, testimonials'});
+
+    if(size==='large'||size==='xlarge'){
+      phase3.push({name:'Champions (RFM: Recent + Frequent + High Spend)',desc:'Your absolute best customers by all 3 dimensions.',use:'Ambassador/referral program, exclusive co-creation'});
+      phase3.push({name:'At-Risk High-Value (RFM)',desc:'Previously high-frequency buyers going dormant.',use:'Priority winback with significant incentive'});
+    }
+
+    if(sms==='yes'){
+      phase3.push({name:'SMS Preferred',desc:'Clicks SMS but rarely engages with email.',use:'Route key messages via SMS instead of email'});
+      phase3.push({name:'Email Preferred (SMS Consented)',desc:'Has SMS consent but engages more with email.',use:'Reduce SMS frequency, increase email priority'});
+    }
+  }
+
+  // Calculate total
+  var total=phase1.length+phase2.length+phase3.length;
+
+  // Build output HTML
+  var html='<h4>Your Recommended Segment Architecture</h4>';
+  html+='<p style="color:#aaa;font-size:13px;margin-bottom:20px">'+total+' segments total — built in 3 phases over your first 90 days.</p>';
+
+  html+='<div style="margin-bottom:24px"><p style="color:var(--accent);font-family:\'DM Mono\',monospace;font-size:12px;margin-bottom:8px">PHASE 1 — BUILD IMMEDIATELY (Day 1-3)</p>';
+  phase1.forEach(function(s){
+    html+='<div style="background:#001a4d;border:1px solid #003366;border-radius:8px;padding:14px 18px;margin-bottom:8px">';
+    html+='<div style="font-weight:700;color:#fff;margin-bottom:4px">'+s.name+'</div>';
+    html+='<div style="font-size:12px;color:#99b3d6;margin-bottom:6px">'+s.desc+'</div>';
+    html+='<div style="font-size:11px;color:var(--gold)">USE FOR: '+s.use+'</div></div>';
+  });
+  html+='</div>';
+
+  html+='<div style="margin-bottom:24px"><p style="color:var(--gold);font-family:\'DM Mono\',monospace;font-size:12px;margin-bottom:8px">PHASE 2 — BUILD IN WEEKS 2-3</p>';
+  phase2.forEach(function(s){
+    html+='<div style="background:#001a4d;border:1px solid #003366;border-radius:8px;padding:14px 18px;margin-bottom:8px">';
+    html+='<div style="font-weight:700;color:#fff;margin-bottom:4px">'+s.name+'</div>';
+    html+='<div style="font-size:12px;color:#99b3d6;margin-bottom:6px">'+s.desc+'</div>';
+    html+='<div style="font-size:11px;color:var(--gold)">USE FOR: '+s.use+'</div></div>';
+  });
+  html+='</div>';
+
+  if(phase3.length>0){
+    html+='<div style="margin-bottom:24px"><p style="color:#7dd3a8;font-family:\'DM Mono\',monospace;font-size:12px;margin-bottom:8px">PHASE 3 — BUILD IN MONTH 2-3</p>';
+    phase3.forEach(function(s){
+      html+='<div style="background:#001a4d;border:1px solid #003366;border-radius:8px;padding:14px 18px;margin-bottom:8px">';
+      html+='<div style="font-weight:700;color:#fff;margin-bottom:4px">'+s.name+'</div>';
+      html+='<div style="font-size:12px;color:#99b3d6;margin-bottom:6px">'+s.desc+'</div>';
+      html+='<div style="font-size:11px;color:var(--gold)">USE FOR: '+s.use+'</div></div>';
+    });
+    html+='</div>';
+  }
+
+  // Naming convention
+  html+='<div style="margin-top:24px;padding:16px 20px;background:#001133;border:1px solid #003366;border-radius:8px">';
+  html+='<p style="color:var(--gold);font-family:\'DM Mono\',monospace;font-size:11px;margin-bottom:6px">NAMING CONVENTION</p>';
+  html+='<p style="color:#ccc;font-size:13px;margin-bottom:4px">Use this format: <strong style="color:#fff">[Level] — [Segment Name]</strong></p>';
+  html+='<p style="color:#99b3d6;font-size:12px;margin:0">Examples: "L1 — Engaged 30 Days" / "L2 — VIP Customers" / "L3 — At-Risk" / "L4 — Category: Skincare"</p>';
+  html+='</div>';
+
+  var output=document.getElementById('builderOutput');
+  output.innerHTML=html;
+  output.style.display='block';
+}
+</script>
+</body></html>
